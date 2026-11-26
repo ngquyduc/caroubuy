@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "BuyWise",
+  "version": "0.1.0",
+  "description": "Price history and a buy-or-wait verdict on Shopee, Lazada, Carousell and Taobao.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.frankfurter.dev/*",
+    "https://api.frankfurter.app/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BuyWise"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.shopee.sg/*",
+        "*://*.shopee.com.my/*",
+        "*://*.shopee.ph/*",
+        "*://*.shopee.co.th/*",
+        "*://*.shopee.co.id/*",
+        "*://*.shopee.vn/*",
+        "*://*.shopee.tw/*",
+        "*://*.lazada.sg/*",
+        "*://*.lazada.com.my/*",
+        "*://*.lazada.com.ph/*",
+        "*://*.lazada.co.th/*",
+        "*://*.lazada.co.id/*",
+        "*://*.lazada.vn/*",
+        "*://*.carousell.sg/*",
+        "*://*.carousell.com.my/*",
+        "*://*.carousell.ph/*",
+        "*://*.carousell.com.hk/*",
+        "*://*.carousell.com.tw/*",
+        "*://*.carousell.co.id/*",
+        "*://item.taobao.com/*",
+        "*://world.taobao.com/*",
+        "*://detail.tmall.com/*",
+        "*://chaoshi.detail.tmall.com/*",
+        "*://detail.tmall.hk/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
