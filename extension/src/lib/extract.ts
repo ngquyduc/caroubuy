@@ -127,16 +127,13 @@ export function cleanTitle(title: string, suffix: RegExp): string | undefined {
 
 const PRICE_START = /^(S\$|US\$|NT\$|HK\$|\$|RM|Rp|₱|฿|₫|¥|￥)\s?\d/;
 
-/**
- * Fallback when a shop has no structured data: the largest price-looking text
- * on the page that isn't struck through is almost always the selling price.
- */
-export function findProminentPrice(
+function scanPrices(
   doc: Document,
+  struck: boolean,
   fallbackCurrency?: string
 ): { price: number; currency: string } | null {
   const view = doc.defaultView;
-  const elements = doc.body?.querySelectorAll("span, div, p, strong, b, ins, h2, h3") ?? [];
+  const elements = doc.body?.querySelectorAll("span, div, p, strong, b, ins, s, del, h2, h3") ?? [];
   let best: { price: number; currency: string; size: number } | null = null;
   let scanned = 0;
   for (const el of Array.from(elements)) {
@@ -144,13 +141,27 @@ export function findProminentPrice(
     if (el.childElementCount > 2) continue;
     const text = el.textContent?.trim() ?? "";
     if (text.length === 0 || text.length > 32 || !PRICE_START.test(text)) continue;
-    if (el.closest("s, del, strike")) continue;
     const style = view?.getComputedStyle(el);
-    if (style?.textDecorationLine?.includes("line-through")) continue;
+    const isStruck =
+      !!el.closest("s, del, strike") || !!style?.textDecorationLine?.includes("line-through");
+    if (isStruck !== struck) continue;
     const parsed = parsePrice(text, fallbackCurrency);
     if (!parsed) continue;
     const size = parseFloat(style?.fontSize ?? "") || 0;
     if (!best || size > best.size) best = { ...parsed, size };
   }
   return best && { price: best.price, currency: best.currency };
+}
+
+/**
+ * Fallback when a shop has no structured data: the largest price-looking text
+ * on the page that isn't struck through is almost always the selling price.
+ */
+export function findProminentPrice(doc: Document, fallbackCurrency?: string) {
+  return scanPrices(doc, false, fallbackCurrency);
+}
+
+/** The largest struck-through price, i.e. the "was" price next to the selling price. */
+export function findStruckPrice(doc: Document, fallbackCurrency?: string) {
+  return scanPrices(doc, true, fallbackCurrency);
 }

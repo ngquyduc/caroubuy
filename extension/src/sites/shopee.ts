@@ -2,6 +2,7 @@ import type { SiteAdapter } from "../types";
 import {
   cleanTitle,
   findProminentPrice,
+  findStruckPrice,
   ldMatchesPage,
   meta,
   readJsonLdProduct,
@@ -41,12 +42,15 @@ export const shopee: SiteAdapter = {
         ? { price: ld.price, currency: ld.currency ?? fallback ?? "SGD" }
         : findProminentPrice(doc, fallback);
     if (!title || !found) return null;
+    const was = findStruckPrice(doc, found.currency)?.price;
 
     return {
       title,
       ...found,
+      originalPrice: was !== undefined && was > found.price ? was : undefined,
       image: ld?.image ?? meta(doc, "og:image"),
       seller: ld?.seller,
+      condition: ld?.condition,
     };
   },
 };

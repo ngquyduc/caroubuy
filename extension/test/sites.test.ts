@@ -79,7 +79,17 @@ describe("shopee", () => {
       title: "Apple AirPods Pro (2nd gen)",
       price: 279,
       currency: "SGD",
+      originalPrice: 399,
     });
+  });
+
+  it("reads the struck-through was-price next to JSON-LD data", () => {
+    const doc = page(
+      ld({ "@type": "Product", name: "Apple AirPods Pro 3", offers: { price: "315.00", priceCurrency: "SGD" } }) +
+        `<div style="font-size:30px">$315.00</div><div style="font-size:16px;text-decoration-line:line-through">$349.00</div>`,
+      "Apple AirPods Pro 3 | Shopee Singapore"
+    );
+    expect(shopee.extract(doc, url)).toMatchObject({ price: 315, originalPrice: 349 });
   });
 });
 
